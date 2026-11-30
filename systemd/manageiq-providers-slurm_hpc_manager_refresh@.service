@@ -1,0 +1,14 @@
+[Unit]
+PartOf=manageiq-providers-slurm_hpc_manager_refresh.target
+[Install]
+WantedBy=manageiq-providers-slurm_hpc_manager_refresh.target
+[Service]
+WorkingDirectory=/usr/lib/manageiq/manageiq
+Environment=BUNDLER_GROUPS=manageiq_default,ui_dependencies
+EnvironmentFile=/etc/default/manageiq*.properties
+ExecStart=/usr/bin/ruby lib/workers/bin/run_single_worker.rb ManageIQ::Providers::Slurm::HpcManager::RefreshWorker --heartbeat --guid=%i
+User=manageiq
+UMask=0002
+Restart=no
+Type=notify
+Slice=manageiq-providers-slurm_hpc_manager_refresh.slice
