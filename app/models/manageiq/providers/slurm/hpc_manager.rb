@@ -146,37 +146,5 @@ class ManageIQ::Providers::Slurm::HpcManager < ManageIQ::Providers::HpcManager
     def hpc_jobs
       [OpenStruct.new(:id => '1', :name => 'job1')]
     end
-
-    def events
-      [
-        OpenStruct.new(
-          :name       => %w(instance_power_on instance_power_off).sample,
-          :id         => Time.zone.now.to_i,
-          :timestamp  => Time.zone.now,
-          :vm_ems_ref => [1, 2].sample
-        ),
-        OpenStruct.new(
-          :name       => %w(instance_power_on instance_power_off).sample,
-          :id         => Time.zone.now.to_i + 1,
-          :timestamp  => Time.zone.now,
-          :vm_ems_ref => [1, 2].sample
-        )
-      ]
-    end
-
-    def metrics(start_time, end_time)
-      timestamp = start_time
-      metrics = {}
-      while (timestamp < end_time)
-        metrics[timestamp] = {
-          'cpu_usage_rate_average'  => rand(100).to_f,
-          'disk_usage_rate_average' => rand(100).to_f,
-          'mem_usage_rate_average'  => rand(100).to_f,
-          'net_usage_rate_average'  => rand(100).to_f,
-        }
-        timestamp += 20.seconds
-      end
-      metrics
-    end
   end
 end

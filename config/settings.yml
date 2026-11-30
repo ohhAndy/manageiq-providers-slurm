@@ -1,8 +1,6 @@
 :ems:
   :ems_slurm:
     :blacklisted_event_names: []
-    :event_handling:
-      :event_groups:
 :ems_refresh:
   :slurm:
     :refresh_interval: 15.minutes
@@ -16,11 +14,6 @@
   :level_slurm: info
 :workers:
   :worker_base:
-    :event_catcher:
-      :event_catcher_slurm:
-        :poll: 20.seconds
     :queue_worker_base:
-      :ems_metrics_collector_worker:
-        :ems_metrics_collector_worker_slurm: {}
       :ems_refresh_worker:
         :ems_refresh_worker_slurm: {}
