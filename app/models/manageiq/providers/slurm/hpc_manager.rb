@@ -59,21 +59,15 @@ class ManageIQ::Providers::Slurm::HpcManager < ManageIQ::Providers::HpcManager
                   :name         => "endpoints.default.port",
                   :label        => _("API Port"),
                   :type         => "number",
-                  :initialValue => 12345,
+                  :initialValue => 6820,
                   :isRequired   => true,
                   :validate     => [{:type => "required"}]
                 },
                 {
-                  :component  => "text-field",
-                  :name       => "authentications.default.userid",
-                  :label      => "Username",
-                  :isRequired => true,
-                  :validate   => [{:type => "required"}]
-                },
-                {
                   :component  => "password-field",
-                  :name       => "authentications.default.password",
-                  :label      => "Password",
+                  :id         => "authentications.bearer.auth_key",
+                  :name       => "authentications.bearer.auth_key",
+                  :label      => _("Token"),
                   :type       => "password",
                   :isRequired => true,
                   :validate   => [{:type => "required"}]
@@ -86,18 +80,25 @@ class ManageIQ::Providers::Slurm::HpcManager < ManageIQ::Providers::HpcManager
     }
   end
 
-  def self.verify_credentials(args)
-    # Verify the credentials without having an actual record created.
-    # This method is being called from the UI upon validation when adding/editing a provider via DDF
-    # Ideally it should pass the args with some kind of mapping to the connect method
+  # Verify the credentials without having an actual record created.
+  # This method is being called from the UI upon validation when adding/editing a provider via DDF
+  def self.verify_credentials(args) # rubocop:disable Naming/PredicateMethod
+    endpoint = args.dig("endpoints", "default")
+
+    token = args.dig("authentications", "bearer", "auth_key")
+    token = ManageIQ::Password.try_decrypt(token)
+    token ||= find(args["id"]).authentication_token("bearer") if args["id"]
+
+    hostname, port, verify_ssl = endpoint&.values_at("hostname", "port", "verify_ssl")
+
+    !!raw_connect(hostname, port, token, :verify_ssl => verify_ssl)
   end
 
-  def verify_credentials(auth_type = nil, options = {})
-    begin
-      connect
-    rescue => err
-      raise MiqException::MiqInvalidCredentialsError, err.message
-    end
+  def verify_credentials(auth_type = nil, options = {}) # rubocop:disable Naming/PredicateMethod
+    sdk = connect(options.merge(:auth_type => auth_type))
+
+    self.api_version = sdk.version
+    save! if persisted? && api_version_changed?
 
     true
   end
@@ -105,13 +106,37 @@ class ManageIQ::Providers::Slurm::HpcManager < ManageIQ::Providers::HpcManager
   def connect(options = {})
     raise MiqException::MiqHostError, "No credentials defined" if missing_credentials?(options[:auth_type])
 
-    auth_token = authentication_token(options[:auth_type])
-    self.class.raw_connect(project, auth_token, options, options[:proxy_uri] || http_proxy_uri)
+    self.class.raw_connect(
+      hostname,
+      port,
+      authentication_token(options[:auth_type]),
+      :verify_ssl => verify_ssl,
+      :proxy_uri  => options[:proxy_uri] || http_proxy_uri
+    )
   end
 
-  def self.validate_authentication_args(params)
-    # return args to be used in raw_connect
-    return [params[:default_userid], ManageIQ::Password.encrypt(params[:default_password])]
+  # The token is never sent down to the client, so no authentication data is submitted when it is unchanged.
+  # Keep the stored bearer authentication by submitting a placeholder, otherwise super would delete it.
+  def edit_with_params(params, endpoints, authentications)
+    authentications << {"authtype" => "bearer"} if authentications.none? { |a| a["authtype"] == "bearer" }
+
+    super
+  end
+
+  def required_credential_fields(_type)
+    [:auth_key]
+  end
+
+  def supported_auth_attributes
+    %w[auth_key]
+  end
+
+  def supported_auth_types
+    %w[bearer]
+  end
+
+  def default_authentication_type
+    :bearer
   end
 
   def self.hostname_required?
@@ -119,9 +144,31 @@ class ManageIQ::Providers::Slurm::HpcManager < ManageIQ::Providers::HpcManager
     false
   end
 
-  def self.raw_connect(*args)
-    # TODO: Replace this with a client connection from your Ruby SDK library and remove the MyRubySDK class
-    MyRubySDK.new
+  # Version of the slurmrestd OpenAPI plugin used in request paths
+  SLURMRESTD_API_VERSION = "v0.0.40".freeze
+
+  # Pings slurmrestd to validate the token and returns an SDK object carrying the Slurm version.
+  def self.raw_connect(hostname, port, token, options = {})
+    connection = Faraday.new(
+      :url     => "https://#{hostname}:#{port}",
+      :headers => {"X-SLURM-USER-TOKEN" => token, "Accept" => "application/json"},
+      :ssl     => {:verify => (options[:verify_ssl] || OpenSSL::SSL::VERIFY_PEER).to_i != OpenSSL::SSL::VERIFY_NONE},
+      :proxy   => (options[:proxy_uri] || http_proxy_uri)&.to_s,
+      :request => {:open_timeout => 10, :timeout => 30}
+    )
+
+    response = connection.get("/slurm/#{SLURMRESTD_API_VERSION}/ping")
+
+    case response.status
+    when 401, 403
+      raise MiqException::MiqInvalidCredentialsError, _("Slurm rejected the API token (HTTP %{status})") % {:status => response.status}
+    when 200..299
+      MyRubySDK.new(JSON.parse(response.body).dig("meta", "slurm", "release"))
+    else
+      raise MiqException::MiqUnreachableError, _("Slurm ping failed (HTTP %{status})") % {:status => response.status}
+    end
+  rescue Faraday::ConnectionFailed, Faraday::TimeoutError, Faraday::SSLError => err
+    raise MiqException::MiqUnreachableError, err.message
   end
 
   def self.ems_type
@@ -135,6 +182,12 @@ class ManageIQ::Providers::Slurm::HpcManager < ManageIQ::Providers::HpcManager
   # TODO: This class represents a fake Ruby SDK with sample data.
   #       Remove this and use a real Ruby SDK in the raw_connect method
   class MyRubySDK
+    attr_reader :version
+
+    def initialize(version = nil)
+      @version = version
+    end
+
     def hpc_queues
       [OpenStruct.new(:id => '1', :name => 'debug')]
     end
