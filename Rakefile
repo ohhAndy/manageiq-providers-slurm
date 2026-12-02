@@ -6,6 +6,7 @@ begin
   APP_RAKEFILE = File.expand_path("spec/manageiq/Rakefile", __dir__)
   load 'rails/tasks/engine.rake'
 rescue LoadError
+  # ignore
 end
 
 require 'bundler/gem_tasks'

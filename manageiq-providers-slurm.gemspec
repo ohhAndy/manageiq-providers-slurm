@@ -1,4 +1,5 @@
 # coding: utf-8
+
 lib = File.expand_path('lib', __dir__)
 $LOAD_PATH.unshift(lib) unless $LOAD_PATH.include?(lib)
 require 'manageiq/providers/slurm/version'
@@ -21,5 +22,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "faraday", "~> 2.14"
 
   spec.add_development_dependency "manageiq-style"
-  spec.add_development_dependency "simplecov",  ">= 0.21.2"
+  spec.add_development_dependency "simplecov", ">= 0.21.2"
+  spec.metadata['rubygems_mfa_required'] = 'true'
 end
