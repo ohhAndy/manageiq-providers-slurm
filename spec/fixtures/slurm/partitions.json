@@ -1,0 +1,34 @@
+{
+  "partitions": [
+    {
+      "nodes": {"allowed_allocation": "", "configured": "c[1-2]", "total": 2},
+      "cpus": {"task_binding": 0, "total": 14},
+      "tres": {"billing_weights": "", "configured": "cpu=14,mem=7216M,node=2,billing=14"},
+      "maximums": {
+        "nodes": {"set": false, "infinite": true, "number": 0},
+        "time": {"set": false, "infinite": true, "number": 0}
+      },
+      "name": "cpu",
+      "node_sets": "cpu_nodes",
+      "priority": {"job_factor": 1, "tier": 1},
+      "partition": {"state": ["UP"]}
+    },
+    {
+      "nodes": {"allowed_allocation": "", "configured": "", "total": 0},
+      "cpus": {"task_binding": 0, "total": 0},
+      "tres": {"billing_weights": "", "configured": ""},
+      "maximums": {
+        "nodes": {"set": false, "infinite": true, "number": 0},
+        "time": {"set": true, "infinite": false, "number": 60}
+      },
+      "name": "gpu",
+      "node_sets": "gpu_nodes",
+      "priority": {"job_factor": 1, "tier": 2},
+      "partition": {"state": ["DRAIN"]}
+    }
+  ],
+  "last_update": {"set": true, "infinite": false, "number": 1796140850},
+  "meta": {"slurm": {"version": {"major": "26", "micro": "5", "minor": "05"}, "release": "26.05.5", "cluster": "linux"}},
+  "errors": [],
+  "warnings": []
+}

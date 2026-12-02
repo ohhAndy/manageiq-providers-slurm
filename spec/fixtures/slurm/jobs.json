@@ -1,0 +1,619 @@
+{
+  "jobs": [
+    {
+      "job_id": 1001,
+      "name": "wrap",
+      "job_state": [
+        "RUNNING"
+      ],
+      "state_reason": "None",
+      "user_name": "root",
+      "account": "root",
+      "qos": "normal",
+      "partition": "cpu",
+      "nodes": "c1",
+      "array_job_id": {
+        "set": true,
+        "infinite": false,
+        "number": 0
+      },
+      "array_task_id": {
+        "set": false,
+        "infinite": false,
+        "number": 0
+      },
+      "cpus": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "node_count": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "tres_req_str": "cpu=1,mem=3608M,node=1,billing=1",
+      "submit_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796143839
+      },
+      "start_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796143839
+      },
+      "end_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1827679839
+      },
+      "exit_code": {
+        "status": [
+          "SUCCESS"
+        ],
+        "return_code": {
+          "set": true,
+          "infinite": false,
+          "number": 0
+        }
+      },
+      "priority": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "time_limit": {
+        "set": false,
+        "infinite": true,
+        "number": 0
+      },
+      "current_working_directory": "/data",
+      "command": ""
+    },
+    {
+      "job_id": 1004,
+      "name": "wrap",
+      "job_state": [
+        "RUNNING"
+      ],
+      "state_reason": "None",
+      "user_name": "root",
+      "account": "root",
+      "qos": "normal",
+      "partition": "cpu",
+      "nodes": "c2",
+      "array_job_id": {
+        "set": true,
+        "infinite": false,
+        "number": 1002
+      },
+      "array_task_id": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "cpus": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "node_count": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "tres_req_str": "cpu=1,mem=3608M,node=1,billing=1",
+      "submit_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796143840
+      },
+      "start_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796143841
+      },
+      "end_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1827679841
+      },
+      "exit_code": {
+        "status": [
+          "SUCCESS"
+        ],
+        "return_code": {
+          "set": true,
+          "infinite": false,
+          "number": 0
+        }
+      },
+      "priority": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "time_limit": {
+        "set": false,
+        "infinite": true,
+        "number": 0
+      },
+      "current_working_directory": "/data",
+      "command": ""
+    },
+    {
+      "job_id": 1003,
+      "name": "wrap",
+      "job_state": [
+        "PENDING"
+      ],
+      "state_reason": "Priority",
+      "user_name": "root",
+      "account": "root",
+      "qos": "normal",
+      "partition": "cpu",
+      "nodes": "",
+      "array_job_id": {
+        "set": true,
+        "infinite": false,
+        "number": 0
+      },
+      "array_task_id": {
+        "set": false,
+        "infinite": false,
+        "number": 0
+      },
+      "cpus": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "node_count": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "tres_req_str": "cpu=1,mem=3608M,node=1,billing=1",
+      "submit_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796143842
+      },
+      "start_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796144500
+      },
+      "end_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1827680500
+      },
+      "exit_code": {
+        "status": [
+          "SUCCESS"
+        ],
+        "return_code": {
+          "set": true,
+          "infinite": false,
+          "number": 0
+        }
+      },
+      "priority": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "time_limit": {
+        "set": false,
+        "infinite": true,
+        "number": 0
+      },
+      "current_working_directory": "/data",
+      "command": ""
+    },
+    {
+      "job_id": 1002,
+      "name": "wrap",
+      "job_state": [
+        "PENDING"
+      ],
+      "state_reason": "Resources",
+      "user_name": "root",
+      "account": "root",
+      "qos": "normal",
+      "partition": "cpu",
+      "nodes": "",
+      "array_job_id": {
+        "set": true,
+        "infinite": false,
+        "number": 1002
+      },
+      "array_task_id": {
+        "set": false,
+        "infinite": false,
+        "number": 0
+      },
+      "cpus": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "node_count": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "tres_req_str": "cpu=1,mem=3608M,node=1,billing=1",
+      "submit_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796143840
+      },
+      "start_time": {
+        "set": true,
+        "infinite": false,
+        "number": 0
+      },
+      "end_time": {
+        "set": true,
+        "infinite": false,
+        "number": 0
+      },
+      "exit_code": {
+        "status": [
+          "SUCCESS"
+        ],
+        "return_code": {
+          "set": true,
+          "infinite": false,
+          "number": 0
+        }
+      },
+      "priority": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "time_limit": {
+        "set": false,
+        "infinite": true,
+        "number": 0
+      },
+      "current_working_directory": "/data",
+      "command": ""
+    },
+    {
+      "job_id": 1006,
+      "name": "done",
+      "job_state": [
+        "COMPLETED"
+      ],
+      "state_reason": "None",
+      "user_name": "root",
+      "account": "root",
+      "qos": "normal",
+      "partition": "cpu",
+      "nodes": "c[1-2]",
+      "array_job_id": {
+        "set": true,
+        "infinite": false,
+        "number": 0
+      },
+      "array_task_id": {
+        "set": false,
+        "infinite": false,
+        "number": 0
+      },
+      "cpus": {
+        "set": true,
+        "infinite": false,
+        "number": 2
+      },
+      "node_count": {
+        "set": true,
+        "infinite": false,
+        "number": 2
+      },
+      "tres_req_str": "cpu=2,mem=100M,node=2,billing=2",
+      "submit_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796100000
+      },
+      "start_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796100010
+      },
+      "end_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796100070
+      },
+      "exit_code": {
+        "status": [
+          "SUCCESS"
+        ],
+        "return_code": {
+          "set": true,
+          "infinite": false,
+          "number": 0
+        }
+      },
+      "priority": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "time_limit": {
+        "set": false,
+        "infinite": true,
+        "number": 0
+      },
+      "current_working_directory": "/data",
+      "command": ""
+    },
+    {
+      "job_id": 1005,
+      "name": "wrap",
+      "job_state": [
+        "FAILED"
+      ],
+      "state_reason": "RaisedSignal",
+      "user_name": "slurm",
+      "account": "",
+      "qos": "normal",
+      "partition": "cpu",
+      "nodes": "c2",
+      "array_job_id": {
+        "set": true,
+        "infinite": false,
+        "number": 0
+      },
+      "array_task_id": {
+        "set": false,
+        "infinite": false,
+        "number": 0
+      },
+      "cpus": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "node_count": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "tres_req_str": "cpu=1,mem=3608M,node=1,billing=1",
+      "submit_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796143848
+      },
+      "start_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796145043
+      },
+      "end_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796145043
+      },
+      "exit_code": {
+        "status": [
+          "SIGNALED"
+        ],
+        "return_code": {
+          "set": false,
+          "infinite": false,
+          "number": 0
+        },
+        "signal": {
+          "id": {
+            "set": true,
+            "infinite": false,
+            "number": 53
+          },
+          "name": "53"
+        }
+      },
+      "priority": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "time_limit": {
+        "set": false,
+        "infinite": true,
+        "number": 0
+      },
+      "current_working_directory": "/data",
+      "command": ""
+    },
+    {
+      "job_id": 1008,
+      "name": "wrap",
+      "job_state": [
+        "FAILED"
+      ],
+      "state_reason": "NonZeroExitCode",
+      "user_name": "root",
+      "account": "root",
+      "qos": "normal",
+      "partition": "cpu",
+      "nodes": "c2",
+      "array_job_id": {
+        "set": true,
+        "infinite": false,
+        "number": 0
+      },
+      "array_task_id": {
+        "set": false,
+        "infinite": false,
+        "number": 0
+      },
+      "cpus": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "node_count": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "tres_req_str": "cpu=1,mem=3608M,node=1,billing=1",
+      "submit_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796145040
+      },
+      "start_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796145045
+      },
+      "end_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796145045
+      },
+      "exit_code": {
+        "status": [
+          "ERROR"
+        ],
+        "return_code": {
+          "set": true,
+          "infinite": false,
+          "number": 3
+        },
+        "signal": {
+          "id": {
+            "set": false,
+            "infinite": false,
+            "number": 0
+          },
+          "name": ""
+        }
+      },
+      "priority": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "time_limit": {
+        "set": false,
+        "infinite": true,
+        "number": 0
+      },
+      "current_working_directory": "/data",
+      "command": ""
+    },
+    {
+      "job_id": 1009,
+      "name": "wrap",
+      "job_state": [
+        "CANCELLED"
+      ],
+      "state_reason": "None",
+      "user_name": "root",
+      "account": "root",
+      "qos": "normal",
+      "partition": "cpu",
+      "nodes": "c1",
+      "array_job_id": {
+        "set": true,
+        "infinite": false,
+        "number": 0
+      },
+      "array_task_id": {
+        "set": false,
+        "infinite": false,
+        "number": 0
+      },
+      "cpus": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "node_count": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "tres_req_str": "cpu=1,mem=3608M,node=1,billing=1",
+      "submit_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796145040
+      },
+      "start_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796145045
+      },
+      "end_time": {
+        "set": true,
+        "infinite": false,
+        "number": 1796145060
+      },
+      "exit_code": {
+        "status": [
+          "SIGNALED"
+        ],
+        "return_code": {
+          "set": false,
+          "infinite": false,
+          "number": 0
+        },
+        "signal": {
+          "id": {
+            "set": true,
+            "infinite": false,
+            "number": 15
+          },
+          "name": "TERM"
+        }
+      },
+      "priority": {
+        "set": true,
+        "infinite": false,
+        "number": 1
+      },
+      "time_limit": {
+        "set": true,
+        "infinite": false,
+        "number": 525600
+      },
+      "current_working_directory": "/data",
+      "command": ""
+    }
+  ],
+  "last_backfill": {
+    "set": true,
+    "infinite": false,
+    "number": 0
+  },
+  "last_update": {
+    "set": true,
+    "infinite": false,
+    "number": 1796143900
+  },
+  "meta": {
+    "slurm": {
+      "version": {
+        "major": "26",
+        "micro": "5",
+        "minor": "05"
+      },
+      "release": "26.05.5",
+      "cluster": "linux"
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

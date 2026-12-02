@@ -1,0 +1,50 @@
+{
+  "nodes": [
+    {
+      "architecture": "aarch64",
+      "boards": 1,
+      "cores": 7,
+      "cpus": 7,
+      "features": ["cpu"],
+      "gres": "",
+      "name": "c1",
+      "address": "10.89.0.6",
+      "hostname": "c1",
+      "state": ["IDLE", "DYNAMIC_NORM"],
+      "operating_system": "Linux 7.1.3-200.fc44.aarch64 #1 SMP PREEMPT_DYNAMIC Sat Jul  4 19:23:52 UTC 2026",
+      "partitions": ["cpu"],
+      "real_memory": 3608,
+      "reason": "",
+      "sockets": 1,
+      "threads": 1,
+      "weight": 1,
+      "tres": "cpu=7,mem=3608M,billing=7",
+      "version": "26.05.5"
+    },
+    {
+      "architecture": "aarch64",
+      "boards": 1,
+      "cores": 7,
+      "cpus": 7,
+      "features": ["cpu", "gpu"],
+      "gres": "gpu:a100:2(S:0),gpu:t4:1",
+      "name": "c2",
+      "address": "10.89.0.7",
+      "hostname": "c2",
+      "state": ["DOWN", "DRAIN", "POWERED_DOWN"],
+      "operating_system": "Linux 7.1.3-200.fc44.aarch64 #1 SMP PREEMPT_DYNAMIC Sat Jul  4 19:23:52 UTC 2026",
+      "partitions": ["cpu", "gpu"],
+      "real_memory": 3608,
+      "reason": "maintenance",
+      "sockets": 1,
+      "threads": 1,
+      "weight": 1,
+      "tres": "cpu=7,mem=3608M,billing=7",
+      "version": "26.05.5"
+    }
+  ],
+  "last_update": {"set": true, "infinite": false, "number": 1796140890},
+  "meta": {"slurm": {"version": {"major": "26", "micro": "5", "minor": "05"}, "release": "26.05.5", "cluster": "linux"}},
+  "errors": [],
+  "warnings": []
+}

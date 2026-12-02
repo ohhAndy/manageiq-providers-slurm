@@ -3,7 +3,7 @@
     :blacklisted_event_names: []
 :ems_refresh:
   :slurm:
-    :refresh_interval: 15.minutes
+    :refresh_interval: 2.minutes
 :http_proxy:
   :slurm:
     :host:
