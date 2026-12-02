@@ -1,5 +1,12 @@
 class ManageIQ::Providers::Slurm::HpcManager < ManageIQ::Providers::HpcManager
+  before_save :stop_refresh_worker_queue_on_change
+  before_destroy :stop_refresh_worker
+
   supports :create
+
+  def self.refresh_worker_class
+    self::RefreshWorker
+  end
 
   # Form schema for creating/editing a provider, it should follow the DDF specification
   # For more information check the DDF documentation at: https://data-driven-forms.org
@@ -29,6 +36,25 @@ class ManageIQ::Providers::Slurm::HpcManager < ManageIQ::Providers::HpcManager
               :fields                 => [
                 {
                   :component    => "select",
+                  :id           => "endpoints.default.security_protocol",
+                  :name         => "endpoints.default.security_protocol",
+                  :label        => _("Security Protocol"),
+                  :isRequired   => true,
+                  :validate     => [{:type => "required"}],
+                  :initialValue => "ssl",
+                  :options      => [
+                    {
+                      :label => _('SSL'),
+                      :value => "ssl",
+                    },
+                    {
+                      :label => _('Non-SSL'),
+                      :value => "non-ssl",
+                    },
+                  ]
+                },
+                {
+                  :component    => "select",
                   :id           => "endpoints.default.verify_ssl",
                   :name         => "endpoints.default.verify_ssl",
                   :label        => _("SSL verification"),
@@ -36,6 +62,10 @@ class ManageIQ::Providers::Slurm::HpcManager < ManageIQ::Providers::HpcManager
                   :isRequired   => true,
                   :validate     => [{:type => "required"}],
                   :initialValue => OpenSSL::SSL::VERIFY_PEER,
+                  :condition    => {
+                    :when => "endpoints.default.security_protocol",
+                    :is   => "ssl",
+                  },
                   :options      => [
                     {
                       :label => _('Do not verify'),
@@ -89,15 +119,15 @@ class ManageIQ::Providers::Slurm::HpcManager < ManageIQ::Providers::HpcManager
     token = ManageIQ::Password.try_decrypt(token)
     token ||= find(args["id"]).authentication_token("bearer") if args["id"]
 
-    hostname, port, verify_ssl = endpoint&.values_at("hostname", "port", "verify_ssl")
+    hostname, port, verify_ssl, security_protocol = endpoint&.values_at("hostname", "port", "verify_ssl", "security_protocol")
 
-    !!raw_connect(hostname, port, token, :verify_ssl => verify_ssl)
+    !!raw_connect(hostname, port, token, :verify_ssl => verify_ssl, :security_protocol => security_protocol)
   end
 
   def verify_credentials(auth_type = nil, options = {}) # rubocop:disable Naming/PredicateMethod
     sdk = connect(options.merge(:auth_type => auth_type))
 
-    self.api_version = sdk.version
+    self.api_version = sdk.slurm_version
     save! if persisted? && api_version_changed?
 
     true
@@ -110,9 +140,23 @@ class ManageIQ::Providers::Slurm::HpcManager < ManageIQ::Providers::HpcManager
       hostname,
       port,
       authentication_token(options[:auth_type]),
-      :verify_ssl => verify_ssl,
-      :proxy_uri  => options[:proxy_uri] || http_proxy_uri
+      :verify_ssl        => verify_ssl,
+      :security_protocol => security_protocol,
+      :proxy_uri         => options[:proxy_uri] || http_proxy_uri,
+      :validate          => options.fetch(:validate, true)
     )
+  end
+
+  # Core snapshots auth_user_pwd before an authentication update and compares against it afterwards.
+  # A bearer token has no userid, so core would see "none" before and after and never notice a changed
+  # token. Swap in the token so a change restarts the refresh worker, and an unchanged token does not.
+  def auth_user_pwd(type = nil)
+    super || authentication_token(type || default_authentication_type)
+  end
+
+  def after_update_authentication
+    super
+    stop_refresh_worker_queue_on_credential_change
   end
 
   # The token is never sent down to the client, so no authentication data is submitted when it is unchanged.
@@ -144,31 +188,24 @@ class ManageIQ::Providers::Slurm::HpcManager < ManageIQ::Providers::HpcManager
     false
   end
 
-  # Version of the slurmrestd OpenAPI plugin used in request paths
-  SLURMRESTD_API_VERSION = "v0.0.40".freeze
+  # The slurmrestd data parser (OpenAPI plugin) version, used as the /slurm/<version>/ URL prefix.
+  # It decides the JSON shape the Parser expects. It is unrelated to the `api_version` column, which holds the Slurm release.
+  SLURMRESTD_DATA_PARSER_VERSION = "v0.0.44".freeze
 
-  # Pings slurmrestd to validate the token and returns an SDK object carrying the Slurm version.
+  # Returns a client for slurmrestd. By default it pings slurmrestd first to validate the token,
+  # pass :validate => false to skip that request when the caller is about to make real ones.
   def self.raw_connect(hostname, port, token, options = {})
-    connection = Faraday.new(
-      :url     => "https://#{hostname}:#{port}",
-      :headers => {"X-SLURM-USER-TOKEN" => token, "Accept" => "application/json"},
-      :ssl     => {:verify => (options[:verify_ssl] || OpenSSL::SSL::VERIFY_PEER).to_i != OpenSSL::SSL::VERIFY_NONE},
-      :proxy   => (options[:proxy_uri] || http_proxy_uri)&.to_s,
-      :request => {:open_timeout => 10, :timeout => 30}
+    client = ManageIQ::Providers::Slurm::Client.new(
+      :hostname            => hostname,
+      :port                => port,
+      :token               => token,
+      :data_parser_version => SLURMRESTD_DATA_PARSER_VERSION,
+      :verify_ssl          => options[:verify_ssl],
+      :scheme              => options[:security_protocol] == "non-ssl" ? "http" : "https",
+      :proxy               => options[:proxy_uri] || http_proxy_uri
     )
 
-    response = connection.get("/slurm/#{SLURMRESTD_API_VERSION}/ping")
-
-    case response.status
-    when 401, 403
-      raise MiqException::MiqInvalidCredentialsError, _("Slurm rejected the API token (HTTP %{status})") % {:status => response.status}
-    when 200..299
-      MyRubySDK.new(JSON.parse(response.body).dig("meta", "slurm", "release"))
-    else
-      raise MiqException::MiqUnreachableError, _("Slurm ping failed (HTTP %{status})") % {:status => response.status}
-    end
-  rescue Faraday::ConnectionFailed, Faraday::TimeoutError, Faraday::SSLError => err
-    raise MiqException::MiqUnreachableError, err.message
+    options.fetch(:validate, true) ? client.tap(&:slurm_version) : client
   end
 
   def self.ems_type
@@ -177,27 +214,5 @@ class ManageIQ::Providers::Slurm::HpcManager < ManageIQ::Providers::HpcManager
 
   def self.description
     @description ||= "Slurm".freeze
-  end
-
-  # TODO: This class represents a fake Ruby SDK with sample data.
-  #       Remove this and use a real Ruby SDK in the raw_connect method
-  class MyRubySDK
-    attr_reader :version
-
-    def initialize(version = nil)
-      @version = version
-    end
-
-    def hpc_queues
-      [OpenStruct.new(:id => '1', :name => 'debug')]
-    end
-
-    def hpc_nodes
-      [OpenStruct.new(:id => '1', :name => 'node001')]
-    end
-
-    def hpc_jobs
-      [OpenStruct.new(:id => '1', :name => 'job1')]
-    end
   end
 end
