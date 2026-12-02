@@ -183,11 +183,6 @@ class ManageIQ::Providers::Slurm::HpcManager < ManageIQ::Providers::HpcManager
     :bearer
   end
 
-  def self.hostname_required?
-    # TODO: ExtManagementSystem is validating this
-    false
-  end
-
   # The slurmrestd data parser (OpenAPI plugin) version, used as the /slurm/<version>/ URL prefix.
   # It decides the JSON shape the Parser expects. It is unrelated to the `api_version` column, which holds the Slurm release.
   SLURMRESTD_DATA_PARSER_VERSION = "v0.0.44".freeze

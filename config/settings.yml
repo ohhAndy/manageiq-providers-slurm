@@ -1,6 +1,3 @@
-:ems:
-  :ems_slurm:
-    :blacklisted_event_names: []
 :ems_refresh:
   :slurm:
     :refresh_interval: 2.minutes
